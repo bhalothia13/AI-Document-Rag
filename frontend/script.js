@@ -1,3 +1,14 @@
+// ==========================================
+// FASTAPI BACKEND URL
+// ==========================================
+
+const API_URL = "http://127.0.0.1:8000";
+
+
+// ==========================================
+// GET HTML ELEMENTS
+// ==========================================
+
 const uploadForm = document.getElementById("uploadForm");
 
 const fileInput = document.getElementById("fileInput");
@@ -47,7 +58,7 @@ uploadForm.addEventListener("submit", async function (event) {
     try {
 
         const response = await fetch(
-            "/upload",
+            `${API_URL}/upload`,
             {
                 method: "POST",
                 body: formData
@@ -62,7 +73,7 @@ uploadForm.addEventListener("submit", async function (event) {
         if (!response.ok) {
 
             throw new Error(
-                data.detail
+                data.detail || "Failed to process document."
             );
 
         }
@@ -104,6 +115,10 @@ chatForm.addEventListener("submit", async function (event) {
     }
 
 
+    // ======================================
+    // ADD USER MESSAGE
+    // ======================================
+
     addMessage(
         question,
         "user"
@@ -113,6 +128,10 @@ chatForm.addEventListener("submit", async function (event) {
     questionInput.value = "";
 
 
+    // ======================================
+    // ADD LOADING MESSAGE
+    // ======================================
+
     addMessage(
         "🔎 Searching your document...",
         "assistant"
@@ -121,8 +140,12 @@ chatForm.addEventListener("submit", async function (event) {
 
     try {
 
+        // ==================================
+        // SEND QUESTION TO FASTAPI
+        // ==================================
+
         const response = await fetch(
-            "/ask",
+            `${API_URL}/ask`,
             {
 
                 method: "POST",
@@ -151,18 +174,26 @@ chatForm.addEventListener("submit", async function (event) {
         if (!response.ok) {
 
             throw new Error(
-                data.detail
+                data.detail || "Failed to generate answer."
             );
 
         }
 
 
-        // Remove loading message
+        // ==================================
+        // REMOVE LOADING MESSAGE
+        // ==================================
 
-        chatMessages.lastElementChild.remove();
+        if (chatMessages.lastElementChild) {
+
+            chatMessages.lastElementChild.remove();
+
+        }
 
 
-        // Add answer
+        // ==================================
+        // ADD AI ANSWER
+        // ==================================
 
         addMessage(
             data.answer,
@@ -170,7 +201,9 @@ chatForm.addEventListener("submit", async function (event) {
         );
 
 
-        // Add sources
+        // ==================================
+        // ADD SOURCES
+        // ==================================
 
         if (
             data.sources &&
@@ -203,8 +236,20 @@ chatForm.addEventListener("submit", async function (event) {
 
     catch (error) {
 
-        chatMessages.lastElementChild.remove();
+        // ==================================
+        // REMOVE LOADING MESSAGE
+        // ==================================
 
+        if (chatMessages.lastElementChild) {
+
+            chatMessages.lastElementChild.remove();
+
+        }
+
+
+        // ==================================
+        // SHOW ERROR
+        // ==================================
 
         addMessage(
             `❌ ${error.message}`,
@@ -241,6 +286,10 @@ function addMessage(
         messageDiv
     );
 
+
+    // ======================================
+    // AUTO SCROLL
+    // ======================================
 
     chatMessages.scrollTop =
         chatMessages.scrollHeight;
