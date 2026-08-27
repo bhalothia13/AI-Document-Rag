@@ -2,7 +2,6 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta
@@ -10,16 +9,12 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>
-        AI Document Intelligence
-    </title>
+    <title>AI Document Intelligence</title>
 
-    <!-- CSS -->
     <link
         rel="stylesheet"
         href="/style.css"
     >
-
 </head>
 
 
@@ -27,14 +22,11 @@
 
 <div class="app-container">
 
-
     <!-- =====================================================
          SIDEBAR
     ====================================================== -->
 
     <aside class="sidebar">
-
-        <!-- Logo -->
 
         <div class="logo">
 
@@ -44,9 +36,7 @@
 
             <div class="logo-text">
 
-                <h2>
-                    DocuMind AI
-                </h2>
+                <h2>DocuMind AI</h2>
 
                 <span>
                     Document Intelligence
@@ -57,8 +47,6 @@
         </div>
 
 
-        <!-- Navigation -->
-
         <div class="sidebar-title">
             Workspace
         </div>
@@ -68,9 +56,7 @@
 
             <div class="sidebar-item active">
 
-                <span>
-                    💬
-                </span>
+                <span>💬</span>
 
                 <span>
                     Document Chat
@@ -81,9 +67,7 @@
 
             <div class="sidebar-item">
 
-                <span>
-                    📚
-                </span>
+                <span>📚</span>
 
                 <span>
                     Knowledge Base
@@ -94,9 +78,7 @@
 
             <div class="sidebar-item">
 
-                <span>
-                    ⚙️
-                </span>
+                <span>⚙️</span>
 
                 <span>
                     Settings
@@ -106,8 +88,6 @@
 
         </div>
 
-
-        <!-- Sidebar Bottom -->
 
         <div class="sidebar-bottom">
 
@@ -133,9 +113,7 @@
     <main class="main-content">
 
 
-        <!-- =================================================
-             HEADER
-        ================================================== -->
+        <!-- HEADER -->
 
         <header class="top-header">
 
@@ -152,8 +130,6 @@
 
             </div>
 
-
-            <!-- Status -->
 
             <div
                 class="status-badge"
@@ -177,9 +153,9 @@
         <div class="dashboard-grid">
 
 
-            <!-- =============================================
+            <!-- =================================================
                  UPLOAD CARD
-            ============================================== -->
+            ================================================== -->
 
             <section class="card upload-card">
 
@@ -202,7 +178,7 @@
 
 
 
-                <!-- Upload Area -->
+                <!-- UPLOAD AREA -->
 
                 <div class="upload-area">
 
@@ -222,13 +198,15 @@
                     </p>
 
 
-                    <form id="uploadForm">
+                    <form
+                        id="uploadForm"
+                    >
 
                         <input
                             id="fileInput"
                             class="file-input"
                             type="file"
-                            accept=".pdf"
+                            accept=".pdf,application/pdf"
                             required
                         >
 
@@ -238,9 +216,7 @@
                             class="primary-btn"
                             id="uploadButton"
                         >
-
                             🚀 Process Document
-
                         </button>
 
                     </form>
@@ -249,7 +225,7 @@
 
 
 
-                <!-- Document Status -->
+                <!-- DOCUMENT STATUS -->
 
                 <div
                     class="document-status"
@@ -266,15 +242,15 @@
                         id="documentName"
                     >
 
-                        📄
-                        No document uploaded
+                        📄 No document uploaded
 
                     </div>
 
                 </div>
 
 
-                <!-- Upload Message -->
+
+                <!-- UPLOAD MESSAGE -->
 
                 <div
                     id="uploadMessage"
@@ -282,7 +258,7 @@
 
 
 
-                <!-- Technology Stack -->
+                <!-- TECHNOLOGY -->
 
                 <div class="tech-stack">
 
@@ -312,14 +288,14 @@
 
 
 
-            <!-- =============================================
+            <!-- =================================================
                  CHAT CARD
-            ============================================== -->
+            ================================================== -->
 
             <section class="card chat-card">
 
 
-                <!-- Chat Header -->
+                <!-- CHAT HEADER -->
 
                 <div class="chat-header">
 
@@ -344,15 +320,12 @@
 
 
 
-                <!-- Chat Messages -->
+                <!-- CHAT MESSAGES -->
 
                 <div
                     class="chat-messages"
                     id="chatMessages"
                 >
-
-
-                    <!-- Empty State -->
 
                     <div
                         class="empty-chat"
@@ -381,7 +354,7 @@
 
 
 
-                <!-- Chat Input -->
+                <!-- CHAT INPUT -->
 
                 <div class="chat-input-area">
 
@@ -406,9 +379,7 @@
                             id="sendButton"
                             title="Send question"
                         >
-
                             ➤
-
                         </button>
 
                     </form>
@@ -416,7 +387,6 @@
                 </div>
 
             </section>
-
 
         </div>
 
@@ -427,700 +397,11 @@
 
 
 <!-- =========================================================
-     JAVASCRIPT
+     IMPORTANT:
+     JavaScript is loaded from separate script.js
 ========================================================= -->
 
-<script>
-
-
-/* =========================================================
-   ELEMENTS
-========================================================= */
-
-const uploadForm =
-    document.getElementById("uploadForm");
-
-const fileInput =
-    document.getElementById("fileInput");
-
-const uploadButton =
-    document.getElementById("uploadButton");
-
-const uploadMessage =
-    document.getElementById("uploadMessage");
-
-const documentName =
-    document.getElementById("documentName");
-
-const chatForm =
-    document.getElementById("chatForm");
-
-const questionInput =
-    document.getElementById("questionInput");
-
-const sendButton =
-    document.getElementById("sendButton");
-
-const chatMessages =
-    document.getElementById("chatMessages");
-
-const emptyChat =
-    document.getElementById("emptyChat");
-
-const systemStatus =
-    document.getElementById("systemStatus");
-
-
-
-/* =========================================================
-   UPLOAD PDF
-========================================================= */
-
-uploadForm.addEventListener(
-    "submit",
-    async function (event) {
-
-        event.preventDefault();
-
-
-        const file =
-            fileInput.files[0];
-
-
-        /* Check file */
-
-        if (!file) {
-
-            showUploadError(
-                "Please select a PDF file."
-            );
-
-            return;
-
-        }
-
-
-        /* Check extension */
-
-        if (
-            !file.name
-                .toLowerCase()
-                .endsWith(".pdf")
-        ) {
-
-            showUploadError(
-                "Only PDF files are allowed."
-            );
-
-            return;
-
-        }
-
-
-        /* FormData */
-
-        const formData =
-            new FormData();
-
-        formData.append(
-            "file",
-            file
-        );
-
-
-        /* Loading state */
-
-        uploadButton.disabled = true;
-
-        uploadButton.innerHTML =
-            "⏳ Processing...";
-
-
-        uploadMessage.innerHTML =
-            `<div class="success-message">
-                📄 Processing your document...
-             </div>`;
-
-
-        systemStatus.innerHTML =
-            `<span class="status-dot"></span>
-             Processing...`;
-
-
-        try {
-
-
-            /* =============================================
-               SEND PDF TO FASTAPI
-            ============================================== */
-
-            const response =
-                await fetch(
-                    "/upload",
-                    {
-                        method: "POST",
-                        body: formData
-                    }
-                );
-
-
-            const data =
-                await response.json();
-
-
-            /* Error */
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.detail ||
-                    "Document processing failed."
-                );
-
-            }
-
-
-            /* =============================================
-               SUCCESS
-            ============================================== */
-
-            documentName.innerHTML =
-                `📄 ${escapeHTML(
-                    data.file_name
-                )}`;
-
-
-            uploadMessage.innerHTML =
-                `<div class="success-message">
-                    ✅ Document processed successfully!
-                    <br>
-                    📑 ${data.chunks} chunks created.
-                </div>`;
-
-
-            systemStatus.innerHTML =
-                `<span class="status-dot"></span>
-                 Document Ready`;
-
-
-            /* Clear previous chat */
-
-            chatMessages.innerHTML = "";
-
-
-            /* Add empty/suggestion message */
-
-            addAssistantMessage(
-                `Your document is ready! 🎉<br><br>
-                 You can now ask questions about
-                 <strong>${escapeHTML(
-                     data.file_name
-                 )}</strong>.`
-            );
-
-
-        }
-
-
-        catch (error) {
-
-
-            showUploadError(
-                error.message
-            );
-
-
-            systemStatus.innerHTML =
-                `<span class="status-dot"></span>
-                 Error`;
-
-        }
-
-
-        finally {
-
-
-            uploadButton.disabled = false;
-
-            uploadButton.innerHTML =
-                "🚀 Process Document";
-
-        }
-
-    }
-);
-
-
-
-/* =========================================================
-   ASK QUESTION
-========================================================= */
-
-chatForm.addEventListener(
-    "submit",
-    async function (event) {
-
-        event.preventDefault();
-
-
-        const question =
-            questionInput.value.trim();
-
-
-        if (!question) {
-
-            return;
-
-        }
-
-
-        /* =============================================
-           ADD USER MESSAGE
-        ============================================== */
-
-        addUserMessage(
-            question
-        );
-
-
-        /* Clear input */
-
-        questionInput.value = "";
-
-
-        /* Disable input */
-
-        questionInput.disabled = true;
-
-        sendButton.disabled = true;
-
-
-        /* =============================================
-           LOADING MESSAGE
-        ============================================== */
-
-        const loadingMessage =
-            addAssistantMessage(
-                "🔎 Searching your document..."
-            );
-
-
-        try {
-
-
-            /* =============================================
-               SEND QUESTION TO FASTAPI
-            ============================================== */
-
-            const response =
-                await fetch(
-                    "/ask",
-                    {
-
-                        method: "POST",
-
-                        headers: {
-
-                            "Content-Type":
-                                "application/json"
-
-                        },
-
-                        body: JSON.stringify({
-
-                            question: question
-
-                        })
-
-                    }
-                );
-
-
-            const data =
-                await response.json();
-
-
-            /* Error */
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.detail ||
-                    "Unable to generate answer."
-                );
-
-            }
-
-
-            /* Remove loading message */
-
-            loadingMessage.remove();
-
-
-            /* =============================================
-               ADD AI ANSWER
-            ============================================== */
-
-            addAssistantMessage(
-                escapeHTML(
-                    data.answer
-                )
-            );
-
-
-            /* =============================================
-               SOURCES
-            ============================================== */
-
-            if (
-                data.sources &&
-                data.sources.length > 0
-            ) {
-
-                addSources(
-                    data.sources
-                );
-
-            }
-
-
-        }
-
-
-        catch (error) {
-
-
-            loadingMessage.remove();
-
-
-            addAssistantMessage(
-                `❌ ${escapeHTML(
-                    error.message
-                )}`
-            );
-
-        }
-
-
-        finally {
-
-
-            questionInput.disabled = false;
-
-            sendButton.disabled = false;
-
-            questionInput.focus();
-
-        }
-
-    }
-);
-
-
-
-/* =========================================================
-   ADD USER MESSAGE
-========================================================= */
-
-function addUserMessage(
-    message
-) {
-
-    removeEmptyChat();
-
-
-    const wrapper =
-        document.createElement("div");
-
-
-    wrapper.className =
-        "message user";
-
-
-    const content =
-        document.createElement("div");
-
-
-    content.className =
-        "message-content";
-
-
-    content.textContent =
-        message;
-
-
-    wrapper.appendChild(
-        content
-    );
-
-
-    chatMessages.appendChild(
-        wrapper
-    );
-
-
-    scrollChat();
-
-}
-
-
-
-/* =========================================================
-   ADD ASSISTANT MESSAGE
-========================================================= */
-
-function addAssistantMessage(
-    message
-) {
-
-    removeEmptyChat();
-
-
-    const wrapper =
-        document.createElement("div");
-
-
-    wrapper.className =
-        "message assistant";
-
-
-    const avatar =
-        document.createElement("div");
-
-
-    avatar.className =
-        "ai-avatar";
-
-
-    avatar.style.marginRight =
-        "10px";
-
-
-    avatar.style.flexShrink =
-        "0";
-
-
-    avatar.innerHTML =
-        "🤖";
-
-
-    const content =
-        document.createElement("div");
-
-
-    content.className =
-        "message-content";
-
-
-    content.innerHTML =
-        message;
-
-
-    wrapper.appendChild(
-        avatar
-    );
-
-
-    wrapper.appendChild(
-        content
-    );
-
-
-    chatMessages.appendChild(
-        wrapper
-    );
-
-
-    scrollChat();
-
-
-    return wrapper;
-
-}
-
-
-
-/* =========================================================
-   ADD SOURCES
-========================================================= */
-
-function addSources(
-    sources
-) {
-
-    const wrapper =
-        document.createElement("div");
-
-
-    wrapper.className =
-        "message assistant";
-
-
-    const spacer =
-        document.createElement("div");
-
-
-    spacer.style.width =
-        "52px";
-
-
-    spacer.style.flexShrink =
-        "0";
-
-
-    const sourceBox =
-        document.createElement("div");
-
-
-    sourceBox.className =
-        "sources";
-
-
-    const title =
-        document.createElement("div");
-
-
-    title.className =
-        "sources-title";
-
-
-    title.innerHTML =
-        "📚 Sources";
-
-
-    sourceBox.appendChild(
-        title
-    );
-
-
-    sources.forEach(
-        function (source) {
-
-
-            const item =
-                document.createElement("div");
-
-
-            item.className =
-                "source-item";
-
-
-            item.innerHTML =
-                `📄 ${escapeHTML(
-                    source.file
-                )}
-                — Page
-                ${escapeHTML(
-                    String(
-                        source.page
-                    )
-                )}`;
-
-
-            sourceBox.appendChild(
-                item
-            );
-
-        }
-    );
-
-
-    wrapper.appendChild(
-        spacer
-    );
-
-
-    wrapper.appendChild(
-        sourceBox
-    );
-
-
-    chatMessages.appendChild(
-        wrapper
-    );
-
-
-    scrollChat();
-
-}
-
-
-
-/* =========================================================
-   REMOVE EMPTY CHAT
-========================================================= */
-
-function removeEmptyChat() {
-
-    const empty =
-        document.getElementById(
-            "emptyChat"
-        );
-
-
-    if (empty) {
-
-        empty.remove();
-
-    }
-
-}
-
-
-
-/* =========================================================
-   SCROLL CHAT
-========================================================= */
-
-function scrollChat() {
-
-    chatMessages.scrollTop =
-        chatMessages.scrollHeight;
-
-}
-
-
-
-/* =========================================================
-   UPLOAD ERROR
-========================================================= */
-
-function showUploadError(
-    message
-) {
-
-    uploadMessage.innerHTML =
-        `<div class="error-message">
-            ❌ ${escapeHTML(message)}
-         </div>`;
-
-}
-
-
-
-/* =========================================================
-   HTML ESCAPE
-========================================================= */
-
-function escapeHTML(
-    value
-) {
-
-    const div =
-        document.createElement("div");
-
-
-    div.textContent =
-        value;
-
-
-    return div.innerHTML;
-
-}
-
-
-</script>
-
+<script src="/script.js"></script>
 
 </body>
 
