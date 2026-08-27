@@ -9,7 +9,7 @@
 // 1. FASTAPI BACKEND URL
 // ============================================================
 
-   const API_URL = "https://clara-treaty-indiana-permalink.trycloudflare.com";
+const API_URL = "https://cheaper-bachelor-realtor-cell.trycloudflare.com";
 
 
 // ============================================================
