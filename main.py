@@ -30,9 +30,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
 
 
@@ -62,6 +62,19 @@ def startup_event():
 
 
 # =====================================================
+# HEALTH CHECK
+# =====================================================
+
+@app.get("/health")
+def health_check():
+
+    return {
+        "status": "ok",
+        "message": "AI Document Intelligence API is running"
+    }
+
+
+# =====================================================
 # UPLOAD PDF
 # =====================================================
 
@@ -72,6 +85,18 @@ async def upload_document(
 
     global vectorstore
     global file_name
+
+    # -------------------------------------------------
+    # CHECK FILE
+    # -------------------------------------------------
+
+    if not file.filename:
+
+        raise HTTPException(
+            status_code=400,
+            detail="No file selected."
+        )
+
 
     if not file.filename.lower().endswith(".pdf"):
 
@@ -86,9 +111,9 @@ async def upload_document(
 
     try:
 
-        # ---------------------------------------------
-        # CREATE TEMP FILE
-        # ---------------------------------------------
+        # -------------------------------------------------
+        # CREATE TEMPORARY PDF FILE
+        # -------------------------------------------------
 
         with tempfile.NamedTemporaryFile(
             delete=False,
@@ -97,14 +122,21 @@ async def upload_document(
 
             content = await file.read()
 
+            if not content:
+
+                raise HTTPException(
+                    status_code=400,
+                    detail="Uploaded PDF is empty."
+                )
+
             temp_file.write(content)
 
             temp_pdf_path = temp_file.name
 
 
-        # ---------------------------------------------
+        # -------------------------------------------------
         # PROCESS PDF
-        # ---------------------------------------------
+        # -------------------------------------------------
 
         print("Processing PDF...")
 
@@ -112,14 +144,23 @@ async def upload_document(
             temp_pdf_path
         )
 
+
+        if not chunks:
+
+            raise HTTPException(
+                status_code=400,
+                detail="No text could be extracted from the PDF."
+            )
+
+
         print(
             f"Total chunks: {len(chunks)}"
         )
 
 
-        # ---------------------------------------------
-        # CREATE VECTORSTORE
-        # ---------------------------------------------
+        # -------------------------------------------------
+        # CREATE FAISS VECTORSTORE
+        # -------------------------------------------------
 
         print(
             "Creating FAISS vector database..."
@@ -130,8 +171,19 @@ async def upload_document(
         )
 
 
+        # Save current filename
+
         file_name = file.filename
 
+
+        print(
+            "Vector database created successfully!"
+        )
+
+
+        # -------------------------------------------------
+        # RESPONSE
+        # -------------------------------------------------
 
         return {
 
@@ -149,9 +201,17 @@ async def upload_document(
         }
 
 
+    except HTTPException:
+
+        raise
+
+
     except Exception as e:
 
-        print("UPLOAD ERROR:", e)
+        print(
+            "UPLOAD ERROR:",
+            repr(e)
+        )
 
         raise HTTPException(
             status_code=500,
@@ -161,14 +221,27 @@ async def upload_document(
 
     finally:
 
+        # -------------------------------------------------
+        # DELETE TEMPORARY FILE
+        # -------------------------------------------------
+
         if (
             temp_pdf_path
             and os.path.exists(temp_pdf_path)
         ):
 
-            os.remove(
-                temp_pdf_path
-            )
+            try:
+
+                os.remove(
+                    temp_pdf_path
+                )
+
+            except Exception as cleanup_error:
+
+                print(
+                    "TEMP FILE CLEANUP ERROR:",
+                    cleanup_error
+                )
 
 
 # =====================================================
@@ -193,6 +266,25 @@ async def ask_document_question(
     global llm
 
 
+    # -------------------------------------------------
+    # VALIDATE QUESTION
+    # -------------------------------------------------
+
+    question = request.question.strip()
+
+
+    if not question:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty."
+        )
+
+
+    # -------------------------------------------------
+    # CHECK VECTORSTORE
+    # -------------------------------------------------
+
     if vectorstore is None:
 
         raise HTTPException(
@@ -201,14 +293,40 @@ async def ask_document_question(
         )
 
 
+    # -------------------------------------------------
+    # CHECK LLM
+    # -------------------------------------------------
+
+    if llm is None:
+
+        raise HTTPException(
+            status_code=503,
+            detail="AI model is not ready yet."
+        )
+
+
     try:
+
+        print(
+            "Question:",
+            question
+        )
+
+
+        # -------------------------------------------------
+        # ASK RAG PIPELINE
+        # -------------------------------------------------
 
         response, docs = ask_question(
             vectorstore,
             llm,
-            request.question
+            question
         )
 
+
+        # -------------------------------------------------
+        # CREATE SOURCES
+        # -------------------------------------------------
 
         sources = []
 
@@ -217,16 +335,22 @@ async def ask_document_question(
 
         for doc in docs:
 
-            source = doc.metadata.get(
+            metadata = doc.metadata or {}
+
+
+            source = metadata.get(
                 "source",
                 "Unknown"
             )
 
-            page = doc.metadata.get(
+
+            page = metadata.get(
                 "page",
                 None
             )
 
+
+            # PyPDF page numbers normally start from 0
 
             if isinstance(page, int):
 
@@ -234,7 +358,7 @@ async def ask_document_question(
 
 
             source_name = os.path.basename(
-                source
+                str(source)
             )
 
 
@@ -256,20 +380,25 @@ async def ask_document_question(
 
                 })
 
+
                 seen_sources.add(
                     source_key
                 )
 
+
+        # -------------------------------------------------
+        # RESPONSE
+        # -------------------------------------------------
 
         return {
 
             "success": True,
 
             "question":
-                request.question,
+                question,
 
             "answer":
-                response,
+                str(response),
 
             "sources":
                 sources
@@ -279,7 +408,10 @@ async def ask_document_question(
 
     except Exception as e:
 
-        print("QUESTION ERROR:", e)
+        print(
+            "QUESTION ERROR:",
+            repr(e)
+        )
 
         raise HTTPException(
             status_code=500,
