@@ -9,8 +9,7 @@
 // 1. FASTAPI BACKEND URL
 // ============================================================
 
-const API_URL =
-    "https://collectors-retrieved-standards-bow.trycloudflare.com";
+   const API_URL = "https://clara-treaty-indiana-permalink.trycloudflare.com";
 
 
 // ============================================================
